@@ -2,202 +2,358 @@ package com.dailymusic.tv.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
 /**
- * 手写的矢量图标。
+ * 统一图标表：路径来自 Lucide（ISC），与 morphicons 示例使用的图标体系一致。
  *
- * 没有引 `material-icons-extended`（体积大、而且这个项目里只用到十来个图标），
- * 也没有引 Miuix 的图标包（命名和 API 需要额外核对，风险大于收益）。
- * 直接喂 Material 的 path data 给 [ImageVector.Builder]，配合 `Image(colorFilter = tint)`
- * 就能拿到任意染色，且完全不依赖外部资源。
+ * 全部是 24×24 网格、2dp 圆头圆角描边；实心图标只用于播放/暂停/收藏态。
+ * 直接把 path data 喂给 [ImageVector.Builder]，不依赖 material-icons-extended，也不依赖 JS 运行时。
  */
-private fun icon(name: String, path: String): ImageVector =
-    ImageVector.Builder(
+private fun icon(name: String, paths: List<String>, filled: Boolean = false): ImageVector {
+    val builder = ImageVector.Builder(
         name = name,
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
         viewportHeight = 24f,
-    ).addPath(
-        pathData = PathParser().parsePathString(path).toNodes(),
-        fill = SolidColor(Color.Black),
-    ).build()
+    )
+    paths.forEach { data ->
+        val nodes = PathParser().parsePathString(data).toNodes()
+        if (filled) {
+            builder.addPath(pathData = nodes, fill = SolidColor(Color.Black))
+        } else {
+            builder.addPath(
+                pathData = nodes,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+    }
+    return builder.build()
+}
 
 object AppIcons {
 
+    /** 首页。Lucide: house */
     val Home: ImageVector = icon(
         "home",
-        "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
+        paths = listOf(
+            "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8",
+            "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+        ),
     )
 
+    /** 搜索。Lucide: search */
     val Search: ImageVector = icon(
         "search",
-        "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 " +
-            "5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 " +
-            "5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+        paths = listOf(
+            "m21 21-4.34-4.34",
+            "M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+        ),
     )
 
+    /** 我的。Lucide: user */
     val Person: ImageVector = icon(
         "person",
-        "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2" +
-            "c0-2.66-5.33-4-8-4z",
+        paths = listOf(
+            "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
+            "M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+        ),
     )
 
-    val Play: ImageVector = icon("play", "M8 5v14l11-7z")
+    /** 播放。Lucide: play */
+    val Play: ImageVector = icon(
+        "play",
+        paths = listOf(
+            "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
+        ),
+        filled = true,
+    )
 
-    val Pause: ImageVector = icon("pause", "M6 19h4V5H6v14zm8-14v14h4V5h-4z")
+    /** 暂停。Lucide: pause */
+    val Pause: ImageVector = icon(
+        "pause",
+        paths = listOf(
+            "M15 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1Z",
+            "M6 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1Z",
+        ),
+        filled = true,
+    )
 
-    val SkipNext: ImageVector = icon("skip_next", "M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z")
+    /** 下一首。Lucide: skip-forward */
+    val SkipNext: ImageVector = icon(
+        "skip_next",
+        paths = listOf(
+            "M21 4v16",
+            "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
+        ),
+    )
 
-    val SkipPrevious: ImageVector = icon("skip_previous", "M6 6h2v12H6zm3.5 6l8.5 6V6z")
+    /** 上一首。Lucide: skip-back */
+    val SkipPrevious: ImageVector = icon(
+        "skip_previous",
+        paths = listOf(
+            "M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z",
+            "M3 20V4",
+        ),
+    )
 
+    /** 收藏（实心）。Lucide: heart */
     val Heart: ImageVector = icon(
         "heart",
-        "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09" +
-            "C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
+        paths = listOf(
+            "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+        ),
+        filled = true,
     )
 
+    /** 收藏（描边）。Lucide: heart */
     val HeartOutline: ImageVector = icon(
         "heart_outline",
-        "M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 " +
-            "8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 " +
-            "15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87" +
-            "C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z",
+        paths = listOf(
+            "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+        ),
     )
 
-    val ChevronDown: ImageVector = icon("chevron_down", "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z")
+    /** 收起。Lucide: chevron-down */
+    val ChevronDown: ImageVector = icon(
+        "chevron_down",
+        paths = listOf(
+            "m6 9 6 6 6-6",
+        ),
+    )
 
+    /** 返回。Lucide: arrow-left */
     val ArrowBack: ImageVector = icon(
         "arrow_back",
-        "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+        paths = listOf(
+            "m12 19-7-7 7-7",
+            "M19 12H5",
+        ),
     )
 
+    /** 播放队列。Lucide: list-music */
     val QueueMusic: ImageVector = icon(
         "queue_music",
-        "M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 " +
-            "1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z",
+        paths = listOf(
+            "M16 5H3",
+            "M11 12H3",
+            "M11 19H3",
+            "M21 16V5",
+            "M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+        ),
     )
 
+    /** 刷新。Lucide: refresh-cw */
     val Refresh: ImageVector = icon(
         "refresh",
-        "M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 " +
-            "7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 " +
-            "1.78L13 11h7V4l-2.35 2.35z",
+        paths = listOf(
+            "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+            "M21 3v5h-5",
+            "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+            "M8 16H3v5",
+        ),
     )
 
+    /** 音乐。Lucide: music */
     val MusicNote: ImageVector = icon(
         "music_note",
-        "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
+        paths = listOf(
+            "M9 18V5l12-2v13",
+            "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+            "M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+        ),
     )
 
+    /** 关闭。Lucide: x */
     val Close: ImageVector = icon(
         "close",
-        "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 " +
-            "13.41 12z",
+        paths = listOf(
+            "M18 6 6 18",
+            "m6 6 12 12",
+        ),
     )
 
-    /** 签到打勾。 */
-    val Add: ImageVector = icon("add", "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+    /** 添加/签到。Lucide: plus */
+    val Add: ImageVector = icon(
+        "add",
+        paths = listOf(
+            "M5 12h14",
+            "M12 5v14",
+        ),
+    )
 
+    /** 完成。Lucide: check */
     val Check: ImageVector = icon(
         "check",
-        "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+        paths = listOf(
+            "M20 6 9 17l-5-5",
+        ),
     )
 
-    /** 日历（签到入口）。 */
+    /** 日历。Lucide: calendar-days */
     val Calendar: ImageVector = icon(
         "calendar",
-        "M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16" +
-            "H5V8h14v11zM7 10h5v5H7z",
+        paths = listOf(
+            "M8 2v3",
+            "M16 2v3",
+            "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z",
+            "M3 9h18",
+            "M8 13h.01",
+            "M12 13h.01",
+            "M16 13h.01",
+            "M8 17h.01",
+            "M12 17h.01",
+            "M16 17h.01",
+        ),
     )
 
-    /** 耳机（听歌领取）。 */
+    /** 耳机/音质。Lucide: headphones */
     val Headphones: ImageVector = icon(
         "headphones",
-        "M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h1c.55 0 1-.45 1-1v-5c0-.55-.45-1-1-1H5v-2a7 7 0 0 1 14 0v2h-" +
-            "1c-.55 0-1 .45-1 1v5c0 .55.45 1 1 1h1c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z",
+        paths = listOf(
+            "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3",
+        ),
     )
 
-    // ---- 视觉稿（design/mockup.html）需要的图标 ----
-
-    /** 音乐库：四宫格。 */
+    /** 音乐库。Lucide: layout-grid */
     val Library: ImageVector = icon(
         "library",
-        "M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z",
+        paths = listOf(
+            "M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z",
+            "M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z",
+            "M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z",
+            "M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1Z",
+        ),
     )
 
-    /** 行尾「更多」三点。 */
-    /** 设置（滑杆）。Material 的 `tune`。 */
+    /** 设置。Lucide: sliders-horizontal */
     val Tune: ImageVector = icon(
         "tune",
-        "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7z" +
-            "m14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+        paths = listOf(
+            "M10 5H3",
+            "M12 19H3",
+            "M14 3v4",
+            "M16 17v4",
+            "M21 12h-9",
+            "M21 19h-5",
+            "M21 5h-7",
+            "M8 10v4",
+            "M8 12H3",
+        ),
     )
 
+    /** 更多。Lucide: ellipsis */
     val MoreHoriz: ImageVector = icon(
         "more_horiz",
-        "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2" +
-            "-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+        paths = listOf(
+            "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+            "M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+            "M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+        ),
     )
 
-    /** 每日推荐：星形。 */
+    /** 每日推荐。Lucide: sparkles */
     val Sparkle: ImageVector = icon(
         "sparkle",
-        "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+        paths = listOf(
+            "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+            "M20 2v4",
+            "M22 4h-4",
+            "M2 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+        ),
     )
 
-    /** 排行榜：柱状图。 */
+    /** 排行榜。Lucide: chart-column */
     val Chart: ImageVector = icon(
         "chart",
-        "M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z",
+        paths = listOf(
+            "M3 3v16a2 2 0 0 0 2 2h16",
+            "M18 17V9",
+            "M13 17V5",
+            "M8 17v-3",
+        ),
     )
 
-    /** 歌单广场：列表。 */
+    /** 列表。Lucide: list */
     val ListBullet: ImageVector = icon(
         "list_bullet",
-        "M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
+        paths = listOf(
+            "M3 5h.01",
+            "M3 12h.01",
+            "M3 19h.01",
+            "M8 5h13",
+            "M8 12h13",
+            "M8 19h13",
+        ),
     )
 
-    /** 识曲：麦克风。 */
+    /** 识曲。Lucide: mic */
     val Mic: ImageVector = icon(
         "mic",
-        "M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-" +
-            "5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+        paths = listOf(
+            "M12 19v3",
+            "M19 10v2a7 7 0 0 1-14 0v-2",
+            "M12 2h0a3 3 0 0 1 3 3v7a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3v-7a3 3 0 0 1 3 -3Z",
+        ),
     )
 
-    /** 定时关闭。 */
+    /** 定时关闭。Lucide: clock */
     val Clock: ImageVector = icon(
         "clock",
-        "M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z",
+        paths = listOf(
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M12 6v6l4 2",
+        ),
     )
 
-
-    /** 列表循环。 */
+    /** 列表循环。Lucide: repeat */
     val Repeat: ImageVector = icon(
         "repeat",
-        "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z",
+        paths = listOf(
+            "m17 2 4 4-4 4",
+            "M3 11v-1a4 4 0 0 1 4-4h14",
+            "m7 22-4-4 4-4",
+            "M21 13v1a4 4 0 0 1-4 4H3",
+        ),
     )
 
-    /** 单曲循环：repeat 中间加个 1。 */
+    /** 单曲循环。Lucide: repeat-1 */
     val RepeatOne: ImageVector = icon(
         "repeat_one",
-        "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z",
+        paths = listOf(
+            "m17 2 4 4-4 4",
+            "M3 11v-1a4 4 0 0 1 4-4h14",
+            "m7 22-4-4 4-4",
+            "M21 13v1a4 4 0 0 1-4 4H3",
+            "M11 10h1v4",
+        ),
     )
 
-    /** 随机播放。 */
+    /** 随机播放。Lucide: shuffle */
     val Shuffle: ImageVector = icon(
         "shuffle",
-        "M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 " +
-            "17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 " +
-            "2.04-3.13-3.13z",
+        paths = listOf(
+            "m18 14 4 4-4 4",
+            "m18 2 4 4-4 4",
+            "M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22",
+            "M2 6h1.972a4 4 0 0 1 3.6 2.2",
+            "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45",
+        ),
     )
 
-    /** 评论。 */
+    /** 评论。Lucide: message-circle */
     val Comment: ImageVector = icon(
         "comment",
-        "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z",
+        paths = listOf(
+            "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
+        ),
     )
 }
