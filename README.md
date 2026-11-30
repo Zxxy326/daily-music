@@ -11,8 +11,8 @@
 
 | 设备 | 下载 | 说明 |
 |---|---|---|
-| 老盒子 / 32 位设备 | [daily-music-tv-1.0.9-32bit.apk](https://github.com/Zxxy326/daily-music/releases/download/tv-v1.0.9/daily-music-tv-1.0.9-32bit.apk) | `armeabi-v7a`，兼容性最好 |
-| 新电视 / 64 位设备 | [daily-music-tv-1.0.9-64bit.apk](https://github.com/Zxxy326/daily-music/releases/download/tv-v1.0.9/daily-music-tv-1.0.9-64bit.apk) | `arm64-v8a`，性能更好 |
+| 老盒子 / 32 位设备 | [daily-music-tv-1.0.10-32bit.apk](https://github.com/Zxxy326/daily-music/releases/download/tv-v1.0.10/daily-music-tv-1.0.10-32bit.apk) | `armeabi-v7a`，兼容性最好 |
+| 新电视 / 64 位设备 | [daily-music-tv-1.0.10-64bit.apk](https://github.com/Zxxy326/daily-music/releases/download/tv-v1.0.10/daily-music-tv-1.0.10-64bit.apk) | `arm64-v8a`，性能更好 |
 
 > 不确定设备位数？两个都试一下，装不上或打开闪退就换另一个。32 位包在任何 64 位设备上也能运行，只是性能略低。
 
@@ -22,7 +22,7 @@
 - **简约** —— 模糊封面 + 描边歌名，两句歌词一左一右逐字点亮
 - **精简时钟** —— 模糊封面 + 辉光，大号时间当背景板
 
-> v1.0.9：已在 MuMu 模拟器联网实测三种动效渲染，并修复播放页工具胶囊重叠、效果切换方向键跳格、效果页返回键失效三个交互问题。
+> v1.0.10：手机端与 TV 端图标统一为 Lucide 线性风格（参考 morphicons 的图标体系），已在 MuMu 模拟器启动验证。v1.0.9：联网实测三种歌词动效并修复三个交互问题。
 
 （识曲、评论等移动端功能在 TV 端不做。）
 
